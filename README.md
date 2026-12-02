@@ -24,7 +24,7 @@ Run `npm run check` for Astro and TypeScript diagnostics. Run `npm run build` to
 - `src/scripts/dots.ts` renders the homepage dot field and handles pointer input. The animation pauses outside the viewport and when the tab is hidden. Reduced motion uses a static frame and an immediate theme switch.
 - `PHOTO-CREDITS.md` records the sources of the daylight and night photographs.
 - `src/pages/resume.astro` renders a printable resume from the profile and project collection.
-- The portrait comes from [Tarang’s GitHub profile](https://github.com/Tarang06go). Project case studies link to their public sources where available.
+- Tarang supplied the portrait for the portfolio. Project case studies link to their public sources where available.
 
 ## GitHub Pages
 
