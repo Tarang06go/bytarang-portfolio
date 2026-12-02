@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+import Wave from '../components/Wave.astro';
+---
+<Site title="Lab" description="Tune a moving surface of dots in Tarang’s interactive wave study."><div class="shell inner-page"><p class="eyebrow">~/lab</p><h1>Wave <em>study.</em></h1>
+  <p class="page-lead">A grid of dots, two sine waves and a little motion. Move your pointer across the surface or tune the waves below.</p>
+  <section class="lab-panel" data-wave-panel aria-label="Interactive wave experiment"><Wave interactive/>
+    <div class="lab-controls">{['Amplitude', 'Frequency', 'Speed'].map(label=><label for={'wave-'+label}><span>{label}<output for={'wave-'+label}>1.0×</output></span><input id={'wave-'+label} type="range" name={label.toLowerCase()} min="0.2" max="1.8" step="0.1" value="1"/></label>)}</div>
+    <div class="lab-actions"><button type="button" class="action-button" data-pause>Pause wave</button><button type="button" class="plain-button" data-reset>Reset controls</button></div>
+  </section>
+</div></Site>

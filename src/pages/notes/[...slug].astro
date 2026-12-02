@@ -1,0 +1,20 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({data})=>!data.draft);
+  if (!notes.length) return [];
+  return [{params:{slug:undefined},props:{notes,note:null}}, ...notes.map(note=>({params:{slug:note.id},props:{notes,note}}))];
+}
+interface Props { notes: CollectionEntry<'notes'>[]; note: CollectionEntry<'notes'> | null; }
+const { notes, note } = Astro.props;
+const Content = note ? (await render(note)).Content : null;
+---
+<Site title={note?.data.title ?? 'Notes'} description={note?.data.description}>
+  <article class="shell inner-page reading">
+    {note && <a class="breadcrumb" href="/notes/">Notes</a>}
+    <h1>{note?.data.title ?? 'Notes'}</h1>
+    {Content ? <div class="prose"><Content/></div> : notes.map(item=><a class="note-row" href={'/notes/'+item.id+'/'}><h2>{item.data.title}</h2><p>{item.data.description}</p></a>)}
+  </article>
+</Site>

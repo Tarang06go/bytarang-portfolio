@@ -1,0 +1,10 @@
+---
+import { profile } from '../data/profile';
+import Icon from './Icon.astro';
+const links = [
+  { title: 'GitHub', icon: 'github', href: profile.github },
+  { title: 'LinkedIn', icon: 'linkedin', href: profile.linkedin },
+  { title: 'Email', icon: 'mail', href: profile.email && 'mailto:' + profile.email },
+].filter(link => link.href);
+---
+<div class="socials">{links.map(link => <a href={link.href}><Icon name={link.icon} size={16}/><span>{link.title}</span></a>)}</div>

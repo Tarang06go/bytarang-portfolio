@@ -1,0 +1,5 @@
+---
+import { resumeSections } from '../data/profile';
+const entries = resumeSections.flatMap(section=>section.entries.map(entry=>({...entry,kind:section.title}))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+---
+{entries.length>0 && <section class="timeline"><h2>Timeline</h2><ol>{entries.map(event=><li><small>{[event.date,event.kind].filter(Boolean).join(' / ')}</small><h3>{event.url ? <a href={event.url}>{event.title}</a> : event.title}</h3><p>{event.detail}</p></li>)}</ol></section>}

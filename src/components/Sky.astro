@@ -1,0 +1,28 @@
+<div class="sky-cover" aria-hidden="true">
+  <div class="sky-film">
+    <div class="sky-day"></div><div class="sky-night"></div>
+  </div>
+</div>
+<script>
+  const cover = document.querySelector<HTMLElement>('.sky-cover');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (cover) {
+    // Keep the movement inside the crop and stop observing scroll off-screen.
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const offset = motion.matches ? 0 : Math.max(-6, Math.min(6, -cover.getBoundingClientRect().top * .035));
+      cover.style.setProperty('--drift', offset + 'px');
+    };
+    const scroll = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const observer = new IntersectionObserver(([entry]) => {
+      window.removeEventListener('scroll', scroll);
+      if (entry.isIntersecting && !motion.matches) {
+        window.addEventListener('scroll', scroll, { passive: true });
+        scroll();
+      }
+    });
+    observer.observe(cover);
+    motion.addEventListener('change', () => { observer.unobserve(cover); observer.observe(cover); paint(); });
+  }
+</script>

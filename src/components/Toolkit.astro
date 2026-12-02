@@ -1,0 +1,15 @@
+---
+import { siPython, siTypescript, siJavascript, siOpenjdk, siReact, siFastapi, siDocker, siGit, siPostgresql, siNodedotjs, siExpo, siExpress, siMongodb, siMysql } from 'simple-icons';
+const groups = [
+  {title: 'Languages', tools: [siPython, siTypescript, siJavascript, {...siOpenjdk,title:'Java'}]},
+  {title: 'Applications', tools: [siReact, siNodedotjs, siFastapi, siExpo, siExpress]},
+  {title: 'Infrastructure', tools: [siDocker, siPostgresql, siGit, siMongodb, siMysql]},
+];
+---
+<section class="toolkit" id="toolkit" aria-labelledby="toolkit-title">
+  <h2 id="toolkit-title" data-reveal>Tools &amp; technologies</h2>
+  <div class="tool-groups">{groups.map(group=><div class="tool-group" data-reveal>
+    <h3>{group.title}</h3>
+    <ul>{group.tools.map(tool=><li><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" style={'--brand:#'+tool.hex}><path d={tool.path}/></svg><span>{tool.title}</span></li>)}</ul>
+  </div>)}</div>
+</section>

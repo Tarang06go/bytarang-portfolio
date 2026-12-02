@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import { profile } from '../data/profile';
+const projects = (await getCollection('work')).sort((a,b)=>a.data.order-b.data.order).map(p=>({ title:p.data.title, url:'/work/'+p.id+'/' }));
+---
+<dialog id="terminal" aria-labelledby="terminal-title" data-projects={JSON.stringify(projects)} data-email={profile.email} data-github={profile.github} data-linkedin={profile.linkedin}>
+  <header class="terminal-head"><span class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></span><h2 id="terminal-title">bytarang<span> / terminal</span></h2><button class="esc" data-quit aria-label="Close terminal">Esc</button></header>
+  <div class="terminal-body"><p class="terminal-hint" id="terminal-hint">Type <b>help</b> to explore. Tab completes a command. ↑ and ↓ recall history.</p><div class="terminal-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form class="terminal-line"><label for="terminal-input" aria-label="Enter a portfolio command">~ $</label><input id="terminal-input" name="command" aria-describedby="terminal-hint" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="120" enterkeyhint="go"/></form>
+    <div class="terminal-completions" aria-label="Matching commands" hidden></div>
+  </div>
+</dialog>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bytarang.me/sitemap.xml

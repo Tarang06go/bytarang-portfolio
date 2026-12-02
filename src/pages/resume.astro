@@ -1,0 +1,14 @@
+---
+import Site from '../layouts/Site.astro';
+import Socials from '../components/Socials.astro';
+import Icon from '../components/Icon.astro';
+import { profile, resumeSections } from '../data/profile';
+import { getCollection } from 'astro:content';
+const projects = (await getCollection('work')).sort((a,b)=>a.data.order-b.data.order);
+---
+<Site title="Resume"><article class="shell inner-page resume"><div class="section-head"><p class="kicker">Resume</p>
+{profile.resumeFile ? <a class="text-link" href={profile.resumeFile} download>Download resume</a> : <button class="print-trigger action-button"><Icon name="print" size={16}/> Print / save PDF</button>}</div>
+<h1>Tarang Agrawal</h1><p class="page-lead">Developer exploring software, infrastructure and intelligent systems.</p><Socials/>
+{resumeSections.filter(section=>section.entries.length).map(section=><section><h2>{section.title}</h2>{section.entries.map(entry=><div class="resume-project"><h3>{entry.url ? <a href={entry.url}>{entry.title}</a> : entry.title}</h3><p>{entry.detail}</p>{entry.date && <small>{entry.date}</small>}</div>)}</section>)}
+<section><h2>Selected projects</h2>{projects.map(p=><div class="resume-project"><h3><a class="text-link" href={'/work/'+p.id+'/'}>{p.data.title}</a></h3><p>{p.data.summary}</p>{p.data.stack.length>0 && <small>{p.data.stack.join(' · ')}</small>}</div>)}</section></article></Site>
+<script>document.querySelector('.print-trigger')?.addEventListener('click',()=>window.print());</script>

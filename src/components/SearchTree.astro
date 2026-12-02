@@ -1,0 +1,102 @@
+---
+// In level order, the children of index i are 2i + 1 and 2i + 2.
+const values = [32, 16, 48, 8, 24, 40, 56];
+const nodes = values.map((value, index) => {
+  const level = Math.floor(Math.log2(index + 1));
+  const slots = 2 ** level;
+  return { value, x: 400 * (index + 1 - slots + 0.5) / slots, y: 29 + level * 63 };
+});
+---
+<section id="dsa" class="tree-study" aria-labelledby="tree-title" data-reveal>
+  <div class="tree-copy">
+    <p class="tree-label">Data structures &amp; algorithms</p>
+    <h2 id="tree-title">A little search tree.</h2>
+    <p>I like tracing algorithms by hand. Pick a number to follow a binary search from the root. Each comparison rules out a branch.</p>
+    <button class="tree-miss" type="button" data-target="44" disabled>Try a missing value <span>44 ↗</span></button>
+  </div>
+  <div class="tree-figure">
+    <div class="tree-drawing" role="group" aria-label="Choose a number to find in the binary search tree">
+      <svg viewBox="0 0 400 185" preserveAspectRatio="none" aria-hidden="true">
+        {nodes.slice(1).map((node, i) => {
+          const parent = nodes[Math.floor(i / 2)];
+          const halfway = (parent.y + node.y) / 2;
+          const curve = `M ${parent.x} ${parent.y} C ${parent.x} ${halfway}, ${node.x} ${halfway}, ${node.x} ${node.y}`;
+          return <g><path d={curve}/><path class="tree-trace" data-edge={node.value} pathLength="1" d={curve}/></g>;
+        })}
+      </svg>
+      {nodes.map(node => <button type="button" class="tree-node" data-target={node.value} disabled
+        aria-label={'Search for '+node.value} style={`left:${node.x/4}%;top:${node.y/185*100}%`}>
+        <span>{node.value}</span>
+      </button>)}
+    </div>
+    <p class="tree-result" role="status"><span class="tree-prompt" aria-hidden="true">›</span> <span data-result>Start at the root, 32.</span></p>
+    <noscript>Enable JavaScript to trace a search through the tree.</noscript>
+  </div>
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>('#dsa')!;
+  const nodes = Array.from(section.querySelectorAll<HTMLButtonElement>('.tree-node'));
+  const edges = section.querySelectorAll<SVGPathElement>('[data-edge]');
+  const result = section.querySelector<HTMLElement>('[data-result]')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let timer: number | undefined;
+
+  function search(target: number) {
+    window.clearTimeout(timer);
+    nodes.forEach(node => delete node.dataset.state);
+    edges.forEach(edge => edge.classList.remove('lit'));
+    const visited: number[] = [];
+    function visit(index: number) {
+      const node = nodes[index];
+      if (!node) {
+        result.textContent = visited.join(' → ') + ' → ∅ · ' + target + ' is absent.';
+        return;
+      }
+      const value = Number(node.dataset.target);
+      visited.push(value);
+      node.dataset.state = value === target ? 'found' : 'visited';
+      section.querySelector('[data-edge="'+value+'"]')?.classList.add('lit');
+      if (value === target) {
+        result.textContent = visited.join(' → ') + ' · Found in ' + visited.length + (visited.length === 1 ? ' comparison.' : ' comparisons.');
+        return;
+      }
+      const left = target < value;
+      result.textContent = visited.join(' → ') + ' · ' + target + (left ? ' is smaller. Go left.' : ' is larger. Go right.');
+      const child = 2 * index + (left ? 1 : 2);
+      if (motion.matches) visit(child);
+      else timer = window.setTimeout(() => visit(child), 650);
+    }
+    visit(0);
+  }
+  section.querySelectorAll<HTMLButtonElement>('button[data-target]').forEach(button => {
+    button.disabled = false;
+    button.addEventListener('click', () => search(Number(button.dataset.target)));
+  });
+</script>
+<style>
+  .tree-study { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); align-items:center; gap:clamp(2rem,6vw,5rem); padding-bottom:clamp(1.8rem,4vw,3rem); scroll-margin-top:5.5rem; }
+  .tree-label { font: .73rem var(--mono); color:var(--link); margin:0 0 .55rem; }
+  .tree-copy h2 { font-size:clamp(2rem,4vw,2.7rem); }
+  .tree-copy > p:not(.tree-label) { max-width:40ch; color:var(--body); margin:.65rem 0; }
+  .tree-miss { background:transparent; border:0; min-height:44px; padding:0; font:inherit; color:var(--link); }
+  .tree-miss span { margin-left:.25rem; font:.81rem var(--mono); border-bottom:1px solid var(--accent); }
+  .tree-figure { min-width:0; }
+  .tree-drawing { position:relative; height:185px; background-image:radial-gradient(circle, var(--line) .8px, transparent 1px); background-size:13px 13px; }
+  .tree-drawing svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--muted); }
+  .tree-drawing path { vector-effect:non-scaling-stroke; }
+  .tree-trace { stroke:var(--link); stroke-width:2; stroke-dasharray:1; stroke-dashoffset:1; opacity:0; }
+  .tree-trace.lit { stroke-dashoffset:0; opacity:1; }
+  .tree-node { position:absolute; transform:translate(-50%,-50%); width:48px; height:46px; display:grid; place-items:center; padding:0; background:transparent; border:0; border-radius:50%; }
+  .tree-node span { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--muted); border-radius:50%; color:var(--body); background:var(--paper); font:.81rem var(--mono); }
+  .tree-node:is(:hover,:focus-visible,[data-state]) span { border-color:var(--link); color:var(--link); background:var(--surface); }
+  .tree-node[data-state=visited] span { outline:1px dashed var(--accent); outline-offset:2px; }
+  .tree-node[data-state=found] span { background:var(--link); border-color:var(--link); color:var(--paper); outline:1px solid var(--accent); outline-offset:3px; }
+  .tree-result { display:flex; align-items:baseline; gap:.5rem; margin:.35rem 0 0; padding:.55rem 0 0; border-top:1px solid var(--line); color:var(--body); font:.76rem/1.5 var(--mono); min-height:2.1em; }
+  .tree-prompt { color:var(--link); font-weight:600; }
+  @media (prefers-reduced-motion:no-preference) {
+    .tree-trace.lit { transition:stroke-dashoffset .34s ease-out; }
+    .tree-node span { transition:transform .18s ease, background-color .18s ease; }
+    .tree-node:is(:hover,:focus-visible) span { transform:scale(1.08); }
+  }
+  @media (max-width:700px) { .tree-study { grid-template-columns:1fr; gap:.8rem; } }
+</style>

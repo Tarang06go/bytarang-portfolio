@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+export async function getStaticPaths() {
+  const projects = (await getCollection('work')).sort((a,b)=>a.data.order-b.data.order);
+  return projects.map((project, i)=>({params: {id:project.id}, props:{project, next:projects[(i+1)%projects.length]}}));
+}
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+---
+<Site title={project.data.title} description={project.data.summary}><article class="shell inner-page case-page">
+  <a class="breadcrumb" href="/work/">Work</a><span class="crumb-slash">/</span><span class="crumb-current">{project.data.category}</span>
+  <h1>{project.data.title}<span class="blue">.</span></h1>
+  <p class="page-lead">{project.data.summary}</p>
+  <div class="case-grid"><aside><h2 class="eyebrow">Technology</h2><ul class="stack">{project.data.stack.map(t=><li>{t}</li>)}</ul>
+  {project.data.repository && <a class="text-link" href={project.data.repository}>GitHub repository</a>}{project.data.demo && <a class="text-link" href={project.data.demo}>Open live project</a>}</aside><div class="prose"><Content/></div></div>
+  <a class="next-project" href={'/work/'+next.id+'/'}><span class="eyebrow">Next project</span><strong>{next.data.title}</strong></a>
+</article></Site>

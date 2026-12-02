@@ -1,0 +1,7 @@
+---
+const { interactive = false } = Astro.props;
+---
+<div class:list={['wave-stage', { 'lab-wave': interactive }]}>
+  <canvas data-wave={interactive ? 'lab' : 'hero'} aria-hidden="true"></canvas>
+</div>
+<script src="../scripts/wave.ts"></script>
